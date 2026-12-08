@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Hand-drawn Mermaid",
+    "description": "Render Mermaid diagrams in chat in a hand-drawn, Excalidraw-style sketch look, with source toggle, fullscreen and SVG export.",
+    "detail": "docs/DETAIL.md"
+  }
+}

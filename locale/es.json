@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mermaid dibujado a mano",
+    "description": "Renderiza diagramas Mermaid en el chat con un estilo dibujado a mano tipo Excalidraw, con vista de código, pantalla completa y exportación SVG.",
+    "detail": "docs/DETAIL.md"
+  }
+}

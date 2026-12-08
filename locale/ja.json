@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "手描き Mermaid",
+    "description": "チャット内の Mermaid 図を手描き（Excalidraw 風）スタイルで描画します。ソース表示の切り替え、全画面表示、SVG 書き出しに対応。",
+    "detail": "docs/DETAIL.md"
+  }
+}

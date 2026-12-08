@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build leftovers
+*.tgz
+*.log
+npm-debug.log*
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local scratch
+.tmp/
+*.local.md

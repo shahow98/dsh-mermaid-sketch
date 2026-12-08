@@ -1,0 +1,70 @@
+{
+  "name": "@kezh/dsh-mermaid-sketch",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Hand-drawn (Excalidraw-style) Mermaid diagrams in DeepSeek Harness chat, with source toggle, fullscreen viewer and SVG export.",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-chat"]
+    },
+    "compatibility": {
+      "dshReleases": {
+        "0.2.2-rc.1+": "compatible"
+      }
+    }
+  },
+  "engines": {
+    "node": ">=24.9.0",
+    "dsh": ">=0.2.2-rc.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "mermaid",
+    "diagram",
+    "excalidraw",
+    "hand-drawn",
+    "sketch"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shahow98/dsh-mermaid-sketch.git"
+  },
+  "homepage": "https://github.com/shahow98/dsh-mermaid-sketch#readme",
+  "bugs": {
+    "url": "https://github.com/shahow98/dsh-mermaid-sketch/issues"
+  },
+  "author": "kezh <ffkezh@chinatelecom.cn>",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "mermaid": "^11.17.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check lib/index.js && node --check lib/client.js",
+    "prepack": "npm run build && npm run check"
+  },
+  "license": "MIT"
+}

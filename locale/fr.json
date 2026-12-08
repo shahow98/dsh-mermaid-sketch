@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mermaid dessiné à la main",
+    "description": "Affiche les diagrammes Mermaid dans le chat avec un rendu dessiné à la main façon Excalidraw, avec vue source, plein écran et export SVG.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,9 @@
+# dsh-mermaid-sketch — DSH 对话内手绘风格 Mermaid 渲染
+#
+# 单一 Host 插件行：静态提供手绘 runtime（Mermaid + 自研 SVG 手绘引擎）。
+# Client 端（dsh.client 声明）在 apply 中用 slots.inject 注册
+# conversation.chat.markdown.fence 的 mermaid 围栏图层。
+- insert:
+    - id: mermaid-sketch
+      name: '@kezh/dsh-mermaid-sketch'
+      config: {}

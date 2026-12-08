@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Handgezeichnete Mermaid-Diagramme",
+    "description": "Mermaid-Diagramme im Chat in einem handgezeichneten Excalidraw-Stil rendern, mit Quelltextansicht, Vollbild und SVG-Export.",
+    "detail": "docs/DETAIL.md"
+  }
+}

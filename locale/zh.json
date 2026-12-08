@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "手绘 Mermaid",
+    "description": "在对话中以手绘（Excalidraw 风格）渲染 Mermaid 图形，支持源码切换、全屏查看与 SVG 下载。",
+    "detail": "docs/DETAIL.md"
+  }
+}

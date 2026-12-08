@@ -1,0 +1,13 @@
+Bundled third-party notices
+
+Mermaid — MIT License. Copyright (c) 2014 - 2022 Knut Sveidqvist.
+  https://github.com/mermaid-js/mermaid
+
+Excalifont — SIL Open Font License 1.1. Copyright (c) 2024 Excalidraw.
+  https://github.com/excalidraw/excalidraw
+  Inlined into the served font stylesheet as woff2 subsets.
+
+Xiaolai (小赖字体) — SIL Open Font License 1.1.
+  Copyright 2020-2024 LXGW (https://github.com/lxgw/kose-font)
+  Copyright 2014 Nozomi Seto (https://ja.osdn.net/projects/setofont/)
+  Distributed here as a GB2312 woff2 subset, served as a separate file.

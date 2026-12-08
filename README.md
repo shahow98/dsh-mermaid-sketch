@@ -101,6 +101,8 @@ npm publish --access public
 
 包创建后，立刻在 npmjs.com 的包设置里绑定 Trusted Publisher，并在 **2 天内**完成一次成功的 OIDC 发布（新绑定关系闲置两天会失效）。
 
+> **注意 `Allowed actions`**：2026-09-03 之后新建的 Trusted Publisher 默认**只**允许 `npm stage publish`，不允许 `npm publish`。本仓库的 workflow 用的是 `npm publish`，因此绑定时必须**额外勾选 "Allow npm publish"**，否则 CI 会报 `ENEEDAUTH` / 权限不足。
+
 ### 1. 常规发布
 
 ```bash
@@ -113,9 +115,13 @@ git push --follow-tags
 Trusted Publisher 绑定项：
 
 - Publisher: **GitHub Actions**
+- Organization or user: `shahow98`
 - Repository: `shahow98/dsh-mermaid-sketch`
 - Workflow filename: `publish.yml`
 - Environment: 留空
+- Allowed actions: 勾选 **Allow npm publish**（默认只勾选了 `npm stage publish`）
+
+若只想保留更安全的暂存流程，可**不勾选** `Allow npm publish`，改为把 workflow 最后一步从 `npm publish --access public` 换成 `npm stage publish` —— 但那样每次发版都需人工在 npmjs.com 用 2FA 批准。
 
 ## 许可证
 

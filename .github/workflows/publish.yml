@@ -47,23 +47,4 @@ jobs:
 
       # `npm publish` runs prepack (build + check) again; --provenance is implied by OIDC.
       - name: Publish to npm
-        run: |
-          set -o pipefail
-          npm publish --access public 2>&1 | tee publish.log
-          echo "exit=${PIPESTATUS[0]}"
-
-      # The first OIDC release reported success without the version appearing in
-      # the registry, so record what the runner itself can see.
-      - name: Diagnose the publish result
-        if: always()
-        run: |
-          echo '--- whoami ---'
-          npm whoami || true
-          echo '--- registry ---'
-          npm config get registry
-          echo '--- versions seen by the runner ---'
-          npm view @kezh/dsh-mermaid-sketch versions || true
-          echo '--- staged entries ---'
-          npm stage list @kezh/dsh-mermaid-sketch || true
-          echo '--- publish log ---'
-          cat publish.log || true
+        run: npm publish --access public

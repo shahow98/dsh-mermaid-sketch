@@ -83,14 +83,34 @@ npm run check     # 语法自检
 
 使用 **GitHub Actions + npm Trusted Publishing（OIDC）**，无需在仓库中保存 npm token。
 
+### 0. 首次发布的引导（只做一次）
+
+npm 无法为一个**尚不存在**的包配置 Trusted Publisher —— 包的设置页本身要先存在。二选一：
+
+```bash
+# 方案 A（推荐）：用 staged publish 创建占位版本，不产生可用代码
+npm i -g npm@^11.15.0          # stage publish 需要 11.15.0+
+npm stage publish              # 创建 0.0.0-stage 占位并进入暂存队列
+```
+
+```bash
+# 方案 B：本地用 granular access token 真发一次，随后立即撤销该 token
+npm login
+npm publish --access public
+```
+
+包创建后，立刻在 npmjs.com 的包设置里绑定 Trusted Publisher，并在 **2 天内**完成一次成功的 OIDC 发布（新绑定关系闲置两天会失效）。
+
+### 1. 常规发布
+
 ```bash
 npm version patch        # 或 minor / major
 git push --follow-tags
 ```
 
-推送 `v*` 标签即触发 `.github/workflows/publish.yml` 自动发布。
+推送 `v*` 标签即触发 `.github/workflows/publish.yml` 自动发布；也可在 Actions 页面用 `workflow_dispatch` 手动触发（此时不校验 tag 与版本号）。
 
-首次发布前需在 npmjs.com 的包设置中完成 Trusted Publisher 绑定：
+Trusted Publisher 绑定项：
 
 - Publisher: **GitHub Actions**
 - Repository: `shahow98/dsh-mermaid-sketch`

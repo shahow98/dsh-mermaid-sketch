@@ -76,6 +76,8 @@ function interpolate(template, params) {
 }
 
 const effectDisposers = [];
+// 捕获插件从服务拿到的 bind 结果，用于验证「切换语言后文案即时变化」。
+let boundTranslate = null;
 
 plugin.apply({
   effect(fn) {
@@ -94,11 +96,13 @@ plugin.apply({
       return () => registered.delete(ns);
     },
     bind(ns) {
-      return (key, params) => {
+      const bound = (key, params) => {
         const dicts = registered.get(ns);
         const text = dicts?.[activeLocale]?.[key] ?? dicts?.en?.[key] ?? key;
         return interpolate(text, params);
       };
+      boundTranslate = bound;
+      return bound;
     },
     subscribe(fn) {
       listeners.add(fn);
@@ -161,10 +165,27 @@ if (t) {
   assert.ok(dicts.zh.renderFailed.includes('{detail}'), 'renderFailed 缺少 {detail} 占位符');
 }
 
-// 换语言后 bind 结果即时变化（无需重新注册）。
+// 换语言后 bind 结果必须即时变化（绑定按调用时语言求值，不是注册时的快照）。
+assert.ok(boundTranslate, '插件未从 locale 服务取得 bind 结果');
+const zhDiagramView = dicts.zh.diagramView;
+const enDiagramView = dicts.en.diagramView;
+assert.notEqual(zhDiagramView, enDiagramView, 'zh 与 en 的 diagramView 相同，疑似未翻译');
+
+activeLocale = 'zh';
+const tZh = boundTranslate('diagramView');
 activeLocale = 'en';
-assert.equal(dicts.en.diagramView, 'Diagram');
-assert.equal(dicts.zh.diagramView, '图形');
+const tEn = boundTranslate('diagramView');
+assert.equal(tZh, zhDiagramView, 'zh 下 bind 未返回中文文案');
+assert.equal(tEn, enDiagramView, 'en 下 bind 未返回英文文案');
+assert.notEqual(tZh, tEn, '切换语言后 bind 结果未变化');
+
+// 图类型文案走 kind.* 键，同样跟随语言切换。
+activeLocale = 'zh';
+const kindZh = boundTranslate('kind.flowchart');
+activeLocale = 'en';
+const kindEn = boundTranslate('kind.flowchart');
+assert.notEqual(kindZh, kindEn, 'kind.flowchart 切换语言后未变化');
+assert.equal(kindEn, dicts.en['kind.flowchart'], 'en 下 kind.flowchart 文案不符');
 
 // 订阅回调应可用，且 dispose 后全部清理。
 assert.equal(listeners.size, 0, 'apply 阶段不应残留订阅者');

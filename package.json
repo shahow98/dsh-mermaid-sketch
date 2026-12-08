@@ -1,6 +1,6 @@
 {
   "name": "@kezh/dsh-mermaid-sketch",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Hand-drawn (Excalidraw-style) Mermaid diagrams in DeepSeek Harness chat, with source toggle, fullscreen viewer and SVG export.",
   "exports": {
@@ -67,7 +67,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node --check lib/index.js && node --check lib/client.js",
+    "check": "node --check lib/index.js && node --check lib/client.js && node scripts/test-locale.mjs",
     "prepack": "npm run build && npm run check"
   },
   "license": "MIT"

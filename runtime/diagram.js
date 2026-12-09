@@ -8,6 +8,7 @@ import mermaid from 'mermaid';
 import { handDraw, handDrawMarkers, applyHandwritingFont, freezePaint, seedFrom } from './ink.js';
 import { FAMILY, ensureFonts, hasCjk, waitForFonts } from './fonts.js';
 import { FONT_CSS } from '../lib/fonts.js';
+import { prepareTimelineSource } from './timeline-text.js';
 
 export { FAMILY };
 
@@ -140,8 +141,13 @@ async function renderOnce(code, dark, doc) {
   // fetched first, so it gets a wider budget on that first (cached-afterward) load.
   await waitForFonts(doc, hasCjk(code) ? 4000 : 2000, code);
 
+  // Timeline is the one diagram whose line breaking has to be done before
+  // layout, because node heights are measured from it (see timeline-text.js).
+  const type = detectType(code);
+  const source = type === 'timeline' ? prepareTimelineSource(code, { doc, family: FAMILY }) : code;
+
   const id = `dsh-sketch-${++idCounter}`;
-  const { svg } = await mermaid.render(id, code.trim());
+  const { svg } = await mermaid.render(id, source.trim());
 
   // Parse into a host that is laid out but not visible. `display:none` would
   // give every path zero length, so it is parked off-screen instead.

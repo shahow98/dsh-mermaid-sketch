@@ -1,6 +1,6 @@
 {
   "name": "@kezh/dsh-mermaid-sketch",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "type": "module",
   "description": "Hand-drawn (Excalidraw-style) Mermaid diagrams in DeepSeek Harness chat, with source toggle, fullscreen viewer and SVG export.",
   "exports": {

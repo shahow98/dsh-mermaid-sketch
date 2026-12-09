@@ -10,7 +10,7 @@
 
 - **接管 `mermaid` 围栏**：替换为独立的手绘图形卡片，随消息挂载 / 卸载。
 - **图形 / 源码 切换**：随时看回原始 Mermaid 源码。
-- **全屏查看器**：光标锚定的滚轮缩放（25%–400%）、`+` / `-` / `0` 快捷键、适应窗口、`Esc` 关闭。
+- **全屏查看器**：光标锚定的滚轮缩放（25%–400%）、**按住拖拽平移**、方向键（`Shift` 加速）平移、`+` / `-` / `0` 快捷键、适应窗口、`Esc` 关闭。
 - **下载 SVG**：导出当前手绘图形为矢量文件。
 - **跟随明暗主题**：自动在浅色 / 深色两套配色间重绘。
 - **中文手写体**：内置 Xiaolai 子集，纯英文图不会下载这份字体。
@@ -134,6 +134,6 @@ Hand-drawn, Excalidraw-style rendering of Mermaid fences in DeepSeek Harness cha
 Mermaid keeps parsing and layout; this plugin re-inks the resulting geometry with a
 sketch pass (jittered double strokes, hachure fills, handwritten fonts). Includes a
 diagram/source toggle, a fullscreen viewer with cursor-anchored zoom (25%–400%),
-SVG export, and light/dark theme following. A 3.5 MB runtime (bundling Mermaid) is
+drag-to-pan and arrow-key panning, SVG export, and light/dark theme following. A 3.5 MB runtime (bundling Mermaid) is
 served by the Host and imported only when a diagram first appears. Requires DSH
 `>=0.2.2-rc.1` and Node.js `>=24.9.0`.

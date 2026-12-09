@@ -32,6 +32,8 @@ window.__ModuleLoader__.load({
     const MAX_LINES = 300;
     const MAX_ZOOM = 4;
     const MIN_ZOOM = 0.25;
+    /** Arrow-key pan distance in CSS pixels. */
+    const PAN_STEP = 80;
 
     // ── runtime loading ──────────────────────────────────────────────────────
     // A lazy singleton: the promise is cached, and cleared on failure so a
@@ -522,7 +524,11 @@ window.__ModuleLoader__.load({
 .dsh-msk-viewer{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1,#fff)}
 .dsh-msk-viewer-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.2));flex:none}
 .dsh-msk-viewer-title{margin-right:auto;font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary,#222)}
-.dsh-msk-viewer-stage{flex:1;min-height:0;overflow:auto;padding:24px;background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.04));overscroll-behavior:contain}
+/* cursor:grab is the only affordance telling the user the stage is pannable:
+   the wheel is spent on zoom, so drag is how an overflowing drawing is reached. */
+.dsh-msk-viewer-stage{flex:1;min-height:0;overflow:auto;padding:24px;background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.04));overscroll-behavior:contain;cursor:grab}
+.dsh-msk-viewer-stage[data-panning]{cursor:grabbing;user-select:none}
+.dsh-msk-viewer-stage[data-panning] *{user-select:none}
 .dsh-msk-viewer-stage svg{display:block;max-width:none}
 /* margin:auto centres a diagram that fits the stage but, unlike flex
    centring, still leaves the start of an overflowing one reachable. */
@@ -679,6 +685,22 @@ window.__ModuleLoader__.load({
           if (event.key === '+' || event.key === '=') setZoom((z) => Math.min(MAX_ZOOM, z * 1.2));
           if (event.key === '-' || event.key === '_') setZoom((z) => Math.max(MIN_ZOOM, z / 1.2));
           if (event.key === '0') setZoom(1);
+          // Arrow keys pan the same scroll box the mouse drag moves, so the
+          // viewer is usable without a pointer.
+          const panStep = event.shiftKey ? PAN_STEP * 4 : PAN_STEP;
+          const panDelta =
+            event.key === 'ArrowLeft' ? [-panStep, 0]
+              : event.key === 'ArrowRight' ? [panStep, 0]
+                : event.key === 'ArrowUp' ? [0, -panStep]
+                  : event.key === 'ArrowDown' ? [0, panStep]
+                    : null;
+          if (panDelta) {
+            const stage = stageRef.current;
+            if (!stage) return;
+            event.preventDefault();
+            stage.scrollLeft += panDelta[0];
+            stage.scrollTop += panDelta[1];
+          }
         };
         document.addEventListener('keydown', onKey, true);
         return () => document.removeEventListener('keydown', onKey, true);
@@ -768,6 +790,86 @@ window.__ModuleLoader__.load({
         };
         stage.addEventListener('wheel', onWheel, { passive: false });
         return () => stage.removeEventListener('wheel', onWheel);
+      }, []);
+
+      /**
+       * Drag-to-pan.
+       *
+       * The wheel is spent on zoom, so dragging is the only pointer gesture left
+       * for reaching a drawing that overflows the stage once zoomed in. The drag
+       * moves the native scroll box instead of adding a `translate()`: the
+       * overflow is already real (the spacer carries the scaled pixel size), and
+       * scrolling natively keeps the wheel-anchored zoom correction and the
+       * scrollbars honest.
+       *
+       * Touch is deliberately not intercepted — the browser already pans a
+       * scroll container on touch, and synthesising a second scroll would double
+       * the movement. Only mouse and pen get the custom drag.
+       */
+      React.useEffect(() => {
+        const stage = stageRef.current;
+        if (!stage) return undefined;
+        let drag = null;
+
+        const onPointerDown = (event) => {
+          if (event.pointerType === 'touch' || event.button !== 0) return;
+          // A click on a link inside the drawing is navigation, not a pan.
+          const target = event.target;
+          if (target && typeof target.closest === 'function' && target.closest('a')) return;
+          drag = {
+            id: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+            left: stage.scrollLeft,
+            top: stage.scrollTop,
+            moved: false,
+          };
+          stage.setAttribute('data-panning', '');
+        };
+
+        const onPointerMove = (event) => {
+          if (!drag || event.pointerId !== drag.id) return;
+          const dx = event.clientX - drag.x;
+          const dy = event.clientY - drag.y;
+          // A small dead zone keeps ordinary clicks (and accidental jitter on
+          // press) from nudging the view or stealing pointer capture.
+          if (!drag.moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+          if (!drag.moved) {
+            drag.moved = true;
+            try {
+              stage.setPointerCapture(drag.id);
+            } catch {
+              /* capture is a nicety; the stage listener still sees the moves */
+            }
+          }
+          event.preventDefault();
+          stage.scrollLeft = drag.left - dx;
+          stage.scrollTop = drag.top - dy;
+        };
+
+        const endDrag = (event) => {
+          if (!drag || (event && event.pointerId !== drag.id)) return;
+          if (drag.moved) {
+            try {
+              stage.releasePointerCapture(drag.id);
+            } catch {
+              /* already released by the browser */
+            }
+          }
+          drag = null;
+          stage.removeAttribute('data-panning');
+        };
+
+        stage.addEventListener('pointerdown', onPointerDown);
+        stage.addEventListener('pointermove', onPointerMove);
+        stage.addEventListener('pointerup', endDrag);
+        stage.addEventListener('pointercancel', endDrag);
+        return () => {
+          stage.removeEventListener('pointerdown', onPointerDown);
+          stage.removeEventListener('pointermove', onPointerMove);
+          stage.removeEventListener('pointerup', endDrag);
+          stage.removeEventListener('pointercancel', endDrag);
+        };
       }, []);
 
       // Runs before paint so the anchored point does not visibly jump.
